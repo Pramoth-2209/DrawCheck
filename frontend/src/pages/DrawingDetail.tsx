@@ -82,14 +82,24 @@ export default function DrawingDetail() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Button variant="ghost" size="sm" className="-ml-2 mb-1" render={<Link to="/drawings" />}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-2 mb-1"
+            nativeButton={false}
+            render={<Link to="/drawings" />}
+          >
             <ArrowLeftIcon />
             Back to drawings
           </Button>
           <h1 className="truncate text-2xl font-semibold tracking-tight">{data.original_name}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" render={<a href={data.file_url} target="_blank" rel="noreferrer" />}>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<a href={data.file_url} target="_blank" rel="noreferrer" />}
+          >
             <ExternalLinkIcon />
             Open original
           </Button>

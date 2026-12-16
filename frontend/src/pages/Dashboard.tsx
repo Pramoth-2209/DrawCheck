@@ -64,7 +64,7 @@ export default function Dashboard() {
             Drawing-based measurement and accuracy verification.
           </p>
         </div>
-        <Button render={<Link to="/drawings" />}>
+        <Button nativeButton={false} render={<Link to="/drawings" />}>
           Manage drawings
           <ArrowRightIcon />
         </Button>
@@ -127,7 +127,12 @@ export default function Dashboard() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   Upload a JPG, PNG or PDF to get started.
                 </p>
-                <Button className="mt-3" size="sm" render={<Link to="/drawings" />}>
+                <Button
+                  className="mt-3"
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link to="/drawings" />}
+                >
                   Upload a drawing
                 </Button>
               </div>

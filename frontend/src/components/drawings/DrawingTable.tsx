@@ -85,6 +85,7 @@ export function DrawingTable({ items, onDelete, deletingId }: DrawingTableProps)
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  nativeButton={false}
                   render={<Link to={`/drawings/${drawing.id}`} />}
                   aria-label="Open drawing"
                 >

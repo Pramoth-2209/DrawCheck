@@ -24,6 +24,14 @@ LOG_CONFIG = {
         "handlers": ["console"],
         "level": "DEBUG" if settings.debug else "INFO",
     },
+    "loggers": {
+        # Third-party libraries are extremely chatty at DEBUG level.
+        "python_multipart": {"level": "WARNING"},
+        "multipart": {"level": "WARNING"},
+        "PIL": {"level": "WARNING"},
+        "httpx": {"level": "WARNING"},
+        "httpcore": {"level": "WARNING"},
+    },
 }
 
 
