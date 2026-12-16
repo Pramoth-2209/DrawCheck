@@ -148,3 +148,4 @@ Do not use both at once on the same database — pick one.
 - **M3** uses a self-generated printable ArUco board, so calibration costs nothing.
 - Realistic measurement accuracy with a phone camera is **±0.5–1 mm on a 200 mm
   part**; demo parts should use ±1 mm or ±2 mm tolerances.
+"# DrawCheck" 
