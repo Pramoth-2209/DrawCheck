@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </li>
             <li className="flex items-center justify-between px-1">
               <span>M6 · Report</span>
-              <span>next</span>
+              <span className="text-emerald-600 dark:text-emerald-400">done</span>
             </li>
           </ul>
         </div>

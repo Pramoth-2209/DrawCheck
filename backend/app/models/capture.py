@@ -13,6 +13,7 @@ from app.models.drawing import utcnow
 if TYPE_CHECKING:
     from app.models.drawing import Drawing
     from app.models.measurement import Measurement
+    from app.models.report import Report
 
 
 class CaptureStatus(str, enum.Enum):
@@ -54,6 +55,10 @@ class Capture(Base):
         cascade="all, delete-orphan",
     )
     measurements: Mapped[list["Measurement"]] = relationship(
+        back_populates="capture",
+        cascade="all, delete-orphan",
+    )
+    reports: Mapped[list["Report"]] = relationship(
         back_populates="capture",
         cascade="all, delete-orphan",
     )

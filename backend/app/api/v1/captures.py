@@ -192,6 +192,8 @@ def get_capture_file(
 @router.delete("/captures/{capture_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_capture(capture_id: int, db: Session = Depends(get_db)) -> None:
     capture = _capture_or_404(db, capture_id)
+    for report in capture.reports:
+        storage.delete(report.annotated_path, report.pdf_path)
     storage.delete(capture.original_path, capture.rectified_path)
     db.delete(capture)
     db.commit()

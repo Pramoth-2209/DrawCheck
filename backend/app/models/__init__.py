@@ -4,6 +4,7 @@ from app.models.capture import Calibration, Capture, CaptureStatus
 from app.models.dimension import Dimension, DimensionKind, DimensionSource
 from app.models.drawing import Drawing, DrawingStatus
 from app.models.measurement import Measurement, MeasurementMethod
+from app.models.report import Report
 
 __all__ = [
     "Calibration",
@@ -16,4 +17,5 @@ __all__ = [
     "DrawingStatus",
     "Measurement",
     "MeasurementMethod",
+    "Report",
 ]

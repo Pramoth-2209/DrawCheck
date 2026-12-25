@@ -21,7 +21,7 @@ const PIPELINE = [
   { module: 'M3', name: 'Calibration (ArUco)', state: 'done' },
   { module: 'M4', name: 'Measurement engine', state: 'done' },
   { module: 'M5', name: 'Comparison & tolerance', state: 'done' },
-  { module: 'M6', name: 'Accuracy report', state: 'next' },
+  { module: 'M6', name: 'Accuracy report', state: 'done' },
 ]
 
 export default function Dashboard() {

@@ -358,6 +358,45 @@ export async function fetchComparison(captureId: number): Promise<ComparisonResu
 }
 
 // --------------------------------------------------------------------------- //
+// Reports
+// --------------------------------------------------------------------------- //
+export interface Report {
+  id: number
+  capture_id: number
+  drawing_id: number
+  title: string
+  summary: ComparisonSummary
+  items: ComparisonItem[]
+  calibration: Record<string, unknown> | null
+  annotated_url: string | null
+  pdf_url: string | null
+  created_at: string
+}
+
+export async function generateReport(captureId: number): Promise<Report> {
+  const { data } = await api.post<Report>(`/captures/${captureId}/reports`)
+  return data
+}
+
+export async function fetchReports(captureId: number): Promise<Report[]> {
+  const { data } = await api.get<Report[]>(`/captures/${captureId}/reports`)
+  return data
+}
+
+export async function fetchReport(id: number): Promise<Report> {
+  const { data } = await api.get<Report>(`/reports/${id}`)
+  return data
+}
+
+export async function deleteReport(id: number): Promise<void> {
+  await api.delete(`/reports/${id}`)
+}
+
+export function reportJsonUrl(id: number): string {
+  return `/api/v1/reports/${id}/json`
+}
+
+// --------------------------------------------------------------------------- //
 // Errors
 // --------------------------------------------------------------------------- //
 export function apiErrorMessage(error: unknown): string {

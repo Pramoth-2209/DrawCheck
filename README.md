@@ -20,7 +20,11 @@ brackets, flat models) so the full pipeline is achievable and demonstrable.
 | M3 | Calibration & rectification — ArUco board, homography, px→mm, quality gate | ✅ done |
 | M4 | Measurement engine — auto-detect outline & holes, manual point picking, angles | ✅ done |
 | M5 | Comparison & tolerance engine — deviation, accuracy %, PASS/FAIL, aggregates | ✅ done |
-| M6 | Accuracy report — annotated image + PDF export | next |
+| M6 | Accuracy report — annotated image, PDF + JSON export, report history | ✅ done |
+| E | Evaluation & hardening — synthetic benchmark, demo seed, docs | ✅ done |
+
+**All modules are complete.** See `docs/` for the architecture, user manual,
+demo script and evaluation results.
 
 ---
 
@@ -126,6 +130,13 @@ Vite proxies `/api` to `http://127.0.0.1:8000`, so no CORS setup is needed in de
 | PATCH | `/api/v1/measurements/{id}` | Link/unlink a dimension, rename |
 | DELETE | `/api/v1/measurements/{id}` | Delete a measurement |
 | GET | `/api/v1/captures/{id}/comparison` | Per-dimension PASS/FAIL results + summary |
+| POST | `/api/v1/captures/{id}/reports` | Generate a report (annotated image + PDF + snapshot) |
+| GET | `/api/v1/captures/{id}/reports` | List reports for a capture |
+| GET | `/api/v1/reports/{id}` | Report detail (snapshot) |
+| GET | `/api/v1/reports/{id}/pdf` | Download the PDF report |
+| GET | `/api/v1/reports/{id}/image` | Annotated capture image |
+| GET | `/api/v1/reports/{id}/json` | JSON export |
+| DELETE | `/api/v1/reports/{id}` | Delete a report + files |
 
 Uploads are validated by MIME type and size, stored under UUID names (no user
 filenames touch the filesystem), and PDFs are rasterized at 300 DPI with PyMuPDF.
@@ -194,6 +205,40 @@ If several measurements are linked to one dimension, the latest one wins.
 deviation, accuracy %, status, measurement id) and a summary (passed, failed,
 unmeasured, pass rate, max |deviation|, RMS deviation, overall accuracy).
 
+### M6 — accuracy report
+
+`POST /captures/{id}/reports` snapshots the comparison and produces:
+
+- **Annotated capture** (Pillow): measurement lines coloured green (PASS), red
+  (FAIL) or blue (unlinked), with labels and a summary header strip.
+- **PDF** (ReportLab): title, summary tiles, annotated image, results table,
+  calibration table and warnings.
+- **JSON export**: the snapshot for further analysis.
+
+Reports are immutable snapshots — editing measurements later does not change an
+existing report. The UI adds an *Accuracy report* card on the capture page and a
+report page at `/reports/:id` with PDF / JSON downloads.
+
+## Scripts
+
+```powershell
+cd backend
+.\myenv\Scripts\python.exe scripts\evaluate.py    # synthetic benchmark -> docs/evaluation_results.md
+.\myenv\Scripts\python.exe scripts\seed_demo.py   # populate a running app with a full demo project
+```
+
+`seed_demo.py` needs the backend running; it prints the URLs of the drawing,
+capture and report it creates.
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| `docs/ARCHITECTURE.md` | Module map, data model, algorithms, API summary |
+| `docs/USER_MANUAL.md` | Step-by-step usage and troubleshooting |
+| `docs/DEMO_SCRIPT.md` | Viva walkthrough and likely questions |
+| `docs/evaluation_results.md` | Synthetic benchmark results (MAE, MAPE, repeatability) |
+
 ---
 
 ## Tests
@@ -203,12 +248,13 @@ cd backend
 .\myenv\Scripts\python.exe -m pytest
 ```
 
-62 tests cover health, upload (PNG + PDF), MIME/size rejection, corrupt-file
+70 tests cover health, upload (PNG + PDF), MIME/size rejection, corrupt-file
 handling, file serving, pagination, stats, deletion, the dimension parser,
 dimension CRUD/extraction, ArUco board generation, calibration/rectification,
 graceful failure without a marker, the comparison engine (boundaries,
 asymmetric tolerances, aggregates), auto-detection of outline and holes, manual
-measurements, angles, linking/unlinking and cascade behaviour.
+measurements, angles, linking/unlinking, cascade behaviour and report
+generation/downloads/snapshots.
 
 ---
 
@@ -229,13 +275,11 @@ Do not use both at once on the same database — pick one.
 
 ## Roadmap notes
 
-- **M6** will produce the accuracy report: annotated capture (measurement lines,
-  labels, green/red PASS/FAIL), PDF export via ReportLab, JSON export and
-  report history.
 - OCR for scanned drawings (Tesseract) is a planned fallback after the PDF text
   layer; it is not required for CAD-exported PDFs.
 - Realistic measurement accuracy with a phone camera is **±0.5–1 mm on a 200 mm
-  part**; demo parts should use ±1 mm or ±2 mm tolerances.
+  part**; demo parts should use ±1 mm or ±2 mm tolerances. The synthetic
+  benchmark in `docs/evaluation_results.md` reports MAE ≈ 0.4 mm / MAPE ≈ 1.1%.
 - Resetting the dev database: delete `backend/app.db` and `backend/storage/*`;
   tables are recreated on the next startup. The backend logs a warning at
   startup if the database schema is older than the models.

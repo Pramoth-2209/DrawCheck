@@ -7,6 +7,7 @@ import { CaptureStatusBadge } from '@/components/captures/CapturesCard'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { ComparisonCard } from '@/components/measure/ComparisonCard'
 import { MeasureWorkspace } from '@/components/measure/MeasureWorkspace'
+import { ReportsCard } from '@/components/reports/ReportsCard'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -219,6 +220,7 @@ export default function CaptureDetail() {
         <>
           <MeasureWorkspace capture={data} />
           <ComparisonCard captureId={data.id} />
+          <ReportsCard captureId={data.id} />
         </>
       ) : null}
 

@@ -191,6 +191,8 @@ def get_drawing_file(
 def delete_drawing(drawing_id: int, db: Session = Depends(get_db)) -> None:
     drawing = _get_or_404(db, drawing_id)
     for capture in drawing.captures:
+        for report in capture.reports:
+            storage.delete(report.annotated_path, report.pdf_path)
         storage.delete(capture.original_path, capture.rectified_path)
     storage.delete(drawing.storage_path, drawing.thumb_path, drawing.original_path)
     db.delete(drawing)
