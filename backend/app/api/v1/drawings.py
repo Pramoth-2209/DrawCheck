@@ -19,6 +19,8 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/drawings", tags=["drawings"])
 
+_EXTENSIONS = {"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png"}
+
 
 # --------------------------------------------------------------------------- #
 # Helpers
@@ -95,9 +97,13 @@ async def upload_drawing(
         status=DrawingStatus.uploaded,
     )
 
+    # Keep the untouched upload: M2 reads the text layer of PDFs from it.
+    original_name = storage.save_bytes(data, _EXTENSIONS.get(mime, ".bin"))
+
     try:
         result = ingest(data, mime)
     except IngestionError as exc:
+        storage.delete(original_name)
         drawing.status = DrawingStatus.failed
         drawing.error_message = str(exc)
         db.add(drawing)
@@ -111,6 +117,7 @@ async def upload_drawing(
 
     drawing.storage_path = result.storage_name
     drawing.thumb_path = result.thumb_name
+    drawing.original_path = original_name
     drawing.page_count = result.page_count
     drawing.width_px = result.width_px
     drawing.height_px = result.height_px
@@ -183,6 +190,8 @@ def get_drawing_file(
 @router.delete("/{drawing_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_drawing(drawing_id: int, db: Session = Depends(get_db)) -> None:
     drawing = _get_or_404(db, drawing_id)
-    storage.delete(drawing.storage_path, drawing.thumb_path)
+    for capture in drawing.captures:
+        storage.delete(capture.original_path, capture.rectified_path)
+    storage.delete(drawing.storage_path, drawing.thumb_path, drawing.original_path)
     db.delete(drawing)
     db.commit()

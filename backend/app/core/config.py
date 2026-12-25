@@ -35,6 +35,13 @@ class Settings(BaseSettings):
 
     auto_create_tables: bool = True
 
+    # M3 calibration & rectification
+    rectify_px_per_mm: float = 5.0
+    rectify_max_dimension: int = 4000
+    min_marker_px: float = 80.0
+    min_sharpness: float = 100.0
+    default_marker_size_mm: float = 50.0
+
     cors_origins: tuple[str, ...] = (
         "http://localhost:5173",
         "http://127.0.0.1:5173",

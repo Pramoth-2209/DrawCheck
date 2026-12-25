@@ -2,11 +2,16 @@
 
 import enum
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Enum, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.capture import Capture
+    from app.models.dimension import Dimension
 
 
 def utcnow() -> datetime:
@@ -34,6 +39,8 @@ class Drawing(Base):
 
     storage_path: Mapped[str] = mapped_column(String(500))
     thumb_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # The untouched upload. Needed to read the text layer of PDFs in M2.
+    original_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     status: Mapped[DrawingStatus] = mapped_column(
         Enum(DrawingStatus, native_enum=False, length=20),
@@ -43,6 +50,15 @@ class Drawing(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow
+    )
+
+    dimensions: Mapped[list["Dimension"]] = relationship(
+        back_populates="drawing",
+        cascade="all, delete-orphan",
+    )
+    captures: Mapped[list["Capture"]] = relationship(
+        back_populates="drawing",
+        cascade="all, delete-orphan",
     )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging helper

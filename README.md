@@ -16,9 +16,9 @@ brackets, flat models) so the full pipeline is achievable and demonstrable.
 | ------ | ----------- | ----- |
 | M0 | Foundation — FastAPI, SQLAlchemy, config, storage, tests | ✅ done |
 | M1 | Drawing ingestion — JPG/PNG/PDF upload, 300 DPI rasterization, thumbnails | ✅ done |
-| M2 | Drawing parameter extraction — dimension table + PDF text/OCR parsing | next |
-| M3 | Calibration & rectification — ArUco marker, homography, px→mm | planned |
-| M4 | Measurement engine — edges, contours, holes, angles | planned |
+| M2 | Drawing parameter extraction — dimension table, PDF text-layer parser, manual entry | ✅ done |
+| M3 | Calibration & rectification — ArUco board, homography, px→mm, quality gate | ✅ done |
+| M4 | Measurement engine — edges, contours, holes, angles | next |
 | M5 | Comparison & tolerance engine — deviation, accuracy %, PASS/FAIL | planned |
 | M6 | Accuracy report — annotated image + PDF export | planned |
 
@@ -26,7 +26,7 @@ brackets, flat models) so the full pipeline is achievable and demonstrable.
 
 ## Tech stack
 
-**Backend:** Python 3.11 · FastAPI · SQLAlchemy 2.0 · Alembic · SQLite · PyMuPDF · Pillow
+**Backend:** Python 3.11 · FastAPI · SQLAlchemy 2.0 · Alembic · SQLite · PyMuPDF · Pillow · OpenCV (contrib) · NumPy
 **Frontend:** React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui · React Query · React Router
 
 Everything is free and open source.
@@ -107,10 +107,50 @@ Vite proxies `/api` to `http://127.0.0.1:8000`, so no CORS setup is needed in de
 | GET | `/api/v1/drawings/stats` | Counts by status |
 | GET | `/api/v1/drawings/{id}` | Drawing metadata |
 | GET | `/api/v1/drawings/{id}/file?variant=original\|thumb` | Serve image |
-| DELETE | `/api/v1/drawings/{id}` | Delete record + files |
+| DELETE | `/api/v1/drawings/{id}` | Delete record + files (cascades dimensions & captures) |
+| GET | `/api/v1/drawings/{id}/dimensions` | List dimensions |
+| POST | `/api/v1/drawings/{id}/dimensions` | Add a dimension manually |
+| POST | `/api/v1/drawings/{id}/dimensions/bulk` | Accept extracted proposals |
+| POST | `/api/v1/drawings/{id}/extract` | Propose dimensions from the PDF text layer |
+| PATCH | `/api/v1/dimensions/{id}` | Edit a dimension |
+| DELETE | `/api/v1/dimensions/{id}` | Delete a dimension |
+| GET | `/api/v1/calibration/board?marker_size_mm=50` | Printable A4 ArUco board (PDF) |
+| POST | `/api/v1/drawings/{id}/captures` | Upload a photo → detect marker → rectify |
+| GET | `/api/v1/drawings/{id}/captures` | List captures |
+| GET | `/api/v1/captures/{id}` | Capture + calibration result |
+| GET | `/api/v1/captures/{id}/file?variant=original\|rectified` | Serve photo / rectified image |
+| DELETE | `/api/v1/captures/{id}` | Delete capture + files |
 
 Uploads are validated by MIME type and size, stored under UUID names (no user
 filenames touch the filesystem), and PDFs are rasterized at 300 DPI with PyMuPDF.
+
+### M2 — dimension extraction
+
+- **PDF text layer first** (PyMuPDF) — no OCR needed for CAD exports. Parses
+  `120`, `120 ±0.5`, `120 +0.2/-0.1`, `Ø25`, `2x Ø6`, `R10`, `45°`, `M8`, `120 mm`
+  and ignores title-block noise (`SCALE 1:5`, `REV 2`, dates).
+- Proposals are returned with a confidence score and bounding box; nothing is
+  saved until the user accepts them.
+- Image drawings have no text layer → the API returns a clear message and the
+  user adds dimensions manually.
+- Tolerance convention: `tol_minus` is a positive magnitude, so the acceptable
+  range is `[nominal − tol_minus, nominal + tol_plus]`.
+
+### M3 — calibration & rectification
+
+1. Download the ArUco board PDF (`DICT_4X4_50`, marker side = 50 mm by default)
+   and print at **100% scale**.
+2. Place the marker flat on the same plane as the part, fully visible.
+3. Upload the photo with the printed marker size in millimetres.
+4. The backend detects the marker, refines its corners to sub-pixel accuracy,
+   computes the homography photo→mm, and warps the photo into a top-down
+   rectified image at **5 px/mm** (capped at 4000 px).
+5. A quality gate reports marker size in pixels, sharpness (Laplacian variance),
+   a 0–100 quality score and human-readable warnings.
+
+Stored per calibration: `homography` (3×3), `px_per_mm` (rectified scale),
+`source_px_per_mm` (photo scale), `marker_px`, `sharpness`, `quality_score`,
+`warnings`.
 
 ---
 
@@ -121,8 +161,10 @@ cd backend
 .\myenv\Scripts\python.exe -m pytest
 ```
 
-14 tests cover health, upload (PNG + PDF), MIME/size rejection, corrupt-file
-handling, file serving, pagination, stats and deletion.
+41 tests cover health, upload (PNG + PDF), MIME/size rejection, corrupt-file
+handling, file serving, pagination, stats, deletion, the dimension parser,
+dimension CRUD/extraction, ArUco board generation, calibration/rectification
+and graceful failure when no marker is present.
 
 ---
 
@@ -143,9 +185,12 @@ Do not use both at once on the same database — pick one.
 
 ## Roadmap notes
 
-- **M2** will read the PDF text layer first (no OCR needed for CAD exports) and
-  fall back to Tesseract only for scanned drawings.
-- **M3** uses a self-generated printable ArUco board, so calibration costs nothing.
+- **M4** will measure on the rectified image: point-pair distances, outer
+  bounding rectangle, Hough circles for holes, angles between lines.
+- OCR for scanned drawings (Tesseract) is a planned fallback after the PDF text
+  layer; it is not required for CAD-exported PDFs.
 - Realistic measurement accuracy with a phone camera is **±0.5–1 mm on a 200 mm
   part**; demo parts should use ±1 mm or ±2 mm tolerances.
+- Resetting the dev database: delete `backend/app.db` and `backend/storage/*`;
+  tables are recreated on the next startup.
 "# DrawCheck" 

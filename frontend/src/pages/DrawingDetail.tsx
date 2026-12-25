@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { CapturesCard } from '@/components/captures/CapturesCard'
+import { DimensionsCard } from '@/components/dimensions/DimensionsCard'
 import { StatusBadge } from '@/components/drawings/StatusBadge'
 import { Button } from '@/components/ui/button'
 import {
@@ -154,6 +156,10 @@ export default function DrawingDetail() {
           </CardContent>
         </Card>
       </div>
+
+      <DimensionsCard drawingId={data.id} />
+
+      <CapturesCard drawingId={data.id} />
 
       <ConfirmDialog
         open={confirmOpen}

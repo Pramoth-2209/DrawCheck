@@ -17,9 +17,9 @@ import { formatDate } from '@/lib/format'
 const PIPELINE = [
   { module: 'M0', name: 'Foundation', state: 'done' },
   { module: 'M1', name: 'Drawing ingestion', state: 'done' },
-  { module: 'M2', name: 'Parameter extraction', state: 'next' },
-  { module: 'M3', name: 'Calibration (ArUco)', state: 'planned' },
-  { module: 'M4', name: 'Measurement engine', state: 'planned' },
+  { module: 'M2', name: 'Parameter extraction', state: 'done' },
+  { module: 'M3', name: 'Calibration (ArUco)', state: 'done' },
+  { module: 'M4', name: 'Measurement engine', state: 'next' },
   { module: 'M5', name: 'Comparison & tolerance', state: 'planned' },
   { module: 'M6', name: 'Accuracy report', state: 'planned' },
 ]

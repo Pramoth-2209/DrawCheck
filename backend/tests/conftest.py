@@ -67,3 +67,46 @@ def pdf_bytes() -> bytes:
     data = doc.tobytes()
     doc.close()
     return data
+
+
+@pytest.fixture()
+def dimension_pdf_bytes() -> bytes:
+    """A PDF whose text layer contains a mix of dimension callouts and noise."""
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    lines = ["120 ±0.5", "Ø25", "2x Ø6", "R10", "45°", "SCALE 1:5", "REV 2"]
+    y = 80
+    for line in lines:
+        page.insert_text((72, y), line, fontsize=12)
+        y += 24
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+@pytest.fixture()
+def marker_photo_bytes() -> bytes:
+    """A synthetic top-down photo: 50 mm ArUco marker + a 100x60 mm plate at 4 px/mm."""
+    import cv2
+    import numpy as np
+
+    px_per_mm = 4.0
+    marker_px = int(50 * px_per_mm)  # 200 px
+    dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+    marker = cv2.aruco.generateImageMarker(dictionary, 0, marker_px)
+
+    img = np.full((1200, 1600, 3), 255, dtype=np.uint8)
+    img[100 : 100 + marker_px, 100 : 100 + marker_px] = marker[:, :, None]
+
+    x0, y0 = 600, 300
+    cv2.rectangle(
+        img,
+        (x0, y0),
+        (x0 + int(100 * px_per_mm), y0 + int(60 * px_per_mm)),
+        (0, 0, 0),
+        4,
+    )
+
+    ok, buffer = cv2.imencode(".png", img)
+    assert ok
+    return buffer.tobytes()

@@ -56,6 +56,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </li>
             <li className="flex items-center justify-between px-1">
               <span>M2 · Extraction</span>
+              <span className="text-emerald-600 dark:text-emerald-400">done</span>
+            </li>
+            <li className="flex items-center justify-between px-1">
+              <span>M3 · Calibration</span>
+              <span className="text-emerald-600 dark:text-emerald-400">done</span>
+            </li>
+            <li className="flex items-center justify-between px-1">
+              <span>M4 · Measurement</span>
               <span>next</span>
             </li>
           </ul>
