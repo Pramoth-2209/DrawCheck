@@ -2,6 +2,7 @@ import { FileTextIcon, Loader2Icon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
+import { EmptyState } from '@/components/common/EmptyState'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -56,12 +57,11 @@ export function ReportsCard({ captureId }: { captureId: number }) {
             {apiErrorMessage(reports.error)}
           </p>
         ) : items.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-4 py-6 text-center">
-            <p className="text-sm font-medium">No reports yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Generate a report once measurements are linked to dimensions.
-            </p>
-          </div>
+          <EmptyState
+            icon={FileTextIcon}
+            title="No reports yet"
+            description="Generate a report once measurements are linked to dimensions."
+          />
         ) : (
           <ul className="divide-y">
             {items.map((report) => (

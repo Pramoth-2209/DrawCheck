@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ArrowLeftIcon, DownloadIcon, FileJsonIcon, Trash2Icon } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { DownloadIcon, FileJsonIcon, Trash2Icon } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { ResultsTable } from '@/components/measure/ResultsTable'
 import { SummaryTiles } from '@/components/measure/SummaryTiles'
 import { Button } from '@/components/ui/button'
@@ -40,23 +41,20 @@ export default function ReportDetail() {
 
   if (Number.isFinite(reportId) && report.isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-96 w-full" />
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-72" />
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     )
   }
 
   if (report.isError || !report.data) {
     return (
-      <div className="space-y-4">
-        <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/" />}>
-          <ArrowLeftIcon />
-          Back to dashboard
-        </Button>
+      <div className="space-y-6">
+        <PageHeader title="Report not found" back={{ to: '/', label: 'Back to dashboard' }} />
         <Card>
-          <CardContent className="py-10 text-center">
+          <CardContent className="py-12 text-center">
             <p className="text-sm font-medium text-destructive">Report not found</p>
             <p className="mt-1 text-xs text-muted-foreground">{apiErrorMessage(report.error)}</p>
           </CardContent>
@@ -90,45 +88,38 @@ export default function ReportDetail() {
     : []
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-ml-2 mb-1"
-            nativeButton={false}
-            render={<Link to={`/captures/${data.capture_id}`} />}
-          >
-            <ArrowLeftIcon />
-            Back to capture
-          </Button>
-          <h1 className="truncate text-2xl font-semibold tracking-tight">Accuracy report</h1>
-          <p className="truncate text-sm text-muted-foreground">
-            {data.title} · generated {formatDate(data.created_at)}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {data.pdf_url ? (
-            <Button nativeButton={false} render={<a href={data.pdf_url} target="_blank" rel="noreferrer" />}>
-              <DownloadIcon />
-              Download PDF
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Accuracy report"
+        title={data.title}
+        description={`Generated ${formatDate(data.created_at)}`}
+        back={{ to: `/captures/${data.capture_id}`, label: 'Back to capture' }}
+        actions={
+          <>
+            {data.pdf_url ? (
+              <Button
+                nativeButton={false}
+                render={<a href={data.pdf_url} target="_blank" rel="noreferrer" />}
+              >
+                <DownloadIcon />
+                Download PDF
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<a href={reportJsonUrl(data.id)} />}
+            >
+              <FileJsonIcon />
+              JSON
             </Button>
-          ) : null}
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<a href={reportJsonUrl(data.id)} />}
-          >
-            <FileJsonIcon />
-            JSON
-          </Button>
-          <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
-            <Trash2Icon />
-            Delete
-          </Button>
-        </div>
-      </div>
+            <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
+              <Trash2Icon />
+              Delete
+            </Button>
+          </>
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -149,11 +140,11 @@ export default function ReportDetail() {
         </CardHeader>
         <CardContent>
           {data.annotated_url ? (
-            <div className="flex items-center justify-center overflow-hidden rounded-lg border bg-muted/40 p-2">
+            <div className="surface-grid flex items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted/30 p-3">
               <img
                 src={data.annotated_url}
                 alt="Annotated capture"
-                className="max-h-[70vh] w-auto max-w-full object-contain"
+                className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain shadow-[0_10px_40px_-12px_rgb(0_0_0/0.35)]"
               />
             </div>
           ) : (
@@ -187,11 +178,16 @@ export default function ReportDetail() {
             <CardDescription>ArUco calibration used for this report.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {calibrationMetrics.map((metric) => (
-                <div key={metric.label} className="rounded-lg border p-3">
+                <div
+                  key={metric.label}
+                  className="rounded-xl border border-border/70 bg-muted/20 p-4"
+                >
                   <dt className="text-xs text-muted-foreground">{metric.label}</dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums">{metric.value}</dd>
+                  <dd className="mt-1.5 text-xl font-semibold tracking-tight tabular-nums">
+                    {metric.value}
+                  </dd>
                 </div>
               ))}
             </dl>

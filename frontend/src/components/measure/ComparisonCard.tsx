@@ -1,3 +1,6 @@
+import { RulerIcon } from 'lucide-react'
+
+import { EmptyState } from '@/components/common/EmptyState'
 import {
   Card,
   CardContent,
@@ -58,12 +61,11 @@ export function ComparisonCard({ captureId }: { captureId: number }) {
         <SummaryTiles summary={summary} />
 
         {items.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-4 py-8 text-center">
-            <p className="text-sm font-medium">No dimensions on this drawing yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Add dimensions to the drawing, then link measurements to them.
-            </p>
-          </div>
+          <EmptyState
+            icon={RulerIcon}
+            title="No dimensions on this drawing yet"
+            description="Add dimensions to the drawing, then link measurements to them."
+          />
         ) : (
           <ResultsTable items={items} />
         )}

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { ArrowLeftIcon, ExternalLinkIcon, Trash2Icon } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ExternalLinkIcon, Trash2Icon } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { CapturesCard } from '@/components/captures/CapturesCard'
 import { DimensionsCard } from '@/components/dimensions/DimensionsCard'
 import { StatusBadge } from '@/components/drawings/StatusBadge'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -31,11 +32,11 @@ export default function DrawingDetail() {
 
   if (Number.isFinite(drawingId) && drawing.isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-64" />
         <div className="grid gap-4 lg:grid-cols-3">
-          <Skeleton className="h-96 lg:col-span-2" />
-          <Skeleton className="h-96" />
+          <Skeleton className="h-96 rounded-2xl lg:col-span-2" />
+          <Skeleton className="h-96 rounded-2xl" />
         </div>
       </div>
     )
@@ -43,13 +44,10 @@ export default function DrawingDetail() {
 
   if (drawing.isError || !drawing.data) {
     return (
-      <div className="space-y-4">
-        <Button variant="ghost" size="sm" render={<Link to="/drawings" />}>
-          <ArrowLeftIcon />
-          Back to drawings
-        </Button>
+      <div className="space-y-6">
+        <PageHeader title="Drawing not found" back={{ to: '/drawings', label: 'Back to drawings' }} />
         <Card>
-          <CardContent className="py-10 text-center">
+          <CardContent className="py-12 text-center">
             <p className="text-sm font-medium text-destructive">Drawing not found</p>
             <p className="mt-1 text-xs text-muted-foreground">{apiErrorMessage(drawing.error)}</p>
           </CardContent>
@@ -81,36 +79,28 @@ export default function DrawingDetail() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-ml-2 mb-1"
-            nativeButton={false}
-            render={<Link to="/drawings" />}
-          >
-            <ArrowLeftIcon />
-            Back to drawings
-          </Button>
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{data.original_name}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<a href={data.file_url} target="_blank" rel="noreferrer" />}
-          >
-            <ExternalLinkIcon />
-            Open original
-          </Button>
-          <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
-            <Trash2Icon />
-            Delete
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Reference drawing"
+        title={data.original_name}
+        back={{ to: '/drawings', label: 'Back to drawings' }}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<a href={data.file_url} target="_blank" rel="noreferrer" />}
+            >
+              <ExternalLinkIcon />
+              Open original
+            </Button>
+            <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
+              <Trash2Icon />
+              Delete
+            </Button>
+          </>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -119,11 +109,11 @@ export default function DrawingDetail() {
             <CardDescription>Page 1 rendered from the uploaded file.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center justify-center overflow-hidden rounded-lg border bg-muted/40 p-2">
+            <div className="surface-grid flex items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted/30 p-3">
               <img
                 src={data.file_url}
                 alt={data.original_name}
-                className="max-h-[70vh] w-auto max-w-full object-contain"
+                className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain shadow-[0_10px_40px_-12px_rgb(0_0_0/0.35)]"
               />
             </div>
           </CardContent>
@@ -137,9 +127,12 @@ export default function DrawingDetail() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <dl className="space-y-3">
+            <dl>
               {metadata.map((item) => (
-                <div key={item.label} className="flex items-start justify-between gap-4">
+                <div
+                  key={item.label}
+                  className="flex items-start justify-between gap-4 border-b border-border/50 py-2.5 last:border-0"
+                >
                   <dt className="text-xs text-muted-foreground">{item.label}</dt>
                   <dd className="max-w-[60%] truncate text-right text-sm font-medium">
                     {item.value}
@@ -149,7 +142,7 @@ export default function DrawingDetail() {
             </dl>
 
             {data.error_message ? (
-              <p className="mt-4 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {data.error_message}
               </p>
             ) : null}

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeftIcon, ExternalLinkIcon, Trash2Icon, TriangleAlertIcon } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ExternalLinkIcon, Trash2Icon, TriangleAlertIcon } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { CaptureStatusBadge } from '@/components/captures/CapturesCard'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { ComparisonCard } from '@/components/measure/ComparisonCard'
 import { MeasureWorkspace } from '@/components/measure/MeasureWorkspace'
 import { ReportsCard } from '@/components/reports/ReportsCard'
@@ -32,11 +33,11 @@ export default function CaptureDetail() {
 
   if (Number.isFinite(captureId) && capture.isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-56" />
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-72" />
         <div className="grid gap-4 lg:grid-cols-2">
-          <Skeleton className="h-80" />
-          <Skeleton className="h-80" />
+          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-2xl" />
         </div>
       </div>
     )
@@ -44,13 +45,10 @@ export default function CaptureDetail() {
 
   if (capture.isError || !capture.data) {
     return (
-      <div className="space-y-4">
-        <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/drawings" />}>
-          <ArrowLeftIcon />
-          Back to drawings
-        </Button>
+      <div className="space-y-6">
+        <PageHeader title="Capture not found" back={{ to: '/drawings', label: 'Back to drawings' }} />
         <Card>
-          <CardContent className="py-10 text-center">
+          <CardContent className="py-12 text-center">
             <p className="text-sm font-medium text-destructive">Capture not found</p>
             <p className="mt-1 text-xs text-muted-foreground">{apiErrorMessage(capture.error)}</p>
           </CardContent>
@@ -86,42 +84,30 @@ export default function CaptureDetail() {
     : []
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-ml-2 mb-1"
-            nativeButton={false}
-            render={<Link to={`/drawings/${data.drawing_id}`} />}
-          >
-            <ArrowLeftIcon />
-            Back to drawing
-          </Button>
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-2xl font-semibold tracking-tight">
-              {data.original_name}
-            </h1>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Capture & calibration"
+        title={data.original_name}
+        description={`Uploaded ${formatDate(data.created_at)}`}
+        back={{ to: `/drawings/${data.drawing_id}`, label: 'Back to drawing' }}
+        actions={
+          <>
             <CaptureStatusBadge status={data.status} />
-          </div>
-          <p className="text-sm text-muted-foreground">Uploaded {formatDate(data.created_at)}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<a href={data.original_url} target="_blank" rel="noreferrer" />}
-          >
-            <ExternalLinkIcon />
-            Open original
-          </Button>
-          <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
-            <Trash2Icon />
-            Delete
-          </Button>
-        </div>
-      </div>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<a href={data.original_url} target="_blank" rel="noreferrer" />}
+            >
+              <ExternalLinkIcon />
+              Open original
+            </Button>
+            <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
+              <Trash2Icon />
+              Delete
+            </Button>
+          </>
+        }
+      />
 
       {data.status === 'failed' ? (
         <Card className="border-destructive/30">
@@ -142,11 +128,11 @@ export default function CaptureDetail() {
             <CardDescription>As uploaded, before perspective correction.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center justify-center overflow-hidden rounded-lg border bg-muted/40 p-2">
+            <div className="surface-grid flex items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted/30 p-3">
               <img
                 src={data.original_url}
                 alt={data.original_name}
-                className="max-h-[60vh] w-auto max-w-full object-contain"
+                className="max-h-[60vh] w-auto max-w-full rounded-lg object-contain shadow-[0_10px_40px_-12px_rgb(0_0_0/0.35)]"
               />
             </div>
           </CardContent>
@@ -161,15 +147,15 @@ export default function CaptureDetail() {
           </CardHeader>
           <CardContent>
             {data.rectified_url ? (
-              <div className="flex items-center justify-center overflow-hidden rounded-lg border bg-muted/40 p-2">
+              <div className="surface-grid flex items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted/30 p-3">
                 <img
                   src={data.rectified_url}
                   alt="Rectified top-down view"
-                  className="max-h-[60vh] w-auto max-w-full object-contain"
+                  className="max-h-[60vh] w-auto max-w-full rounded-lg object-contain shadow-[0_10px_40px_-12px_rgb(0_0_0/0.35)]"
                 />
               </div>
             ) : (
-              <div className="flex h-48 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
+              <div className="flex h-48 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                 No rectified image — calibration did not succeed.
               </div>
             )}
@@ -186,17 +172,22 @@ export default function CaptureDetail() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {metrics.map((metric) => (
-                <div key={metric.label} className="rounded-lg border p-3">
+                <div
+                  key={metric.label}
+                  className="rounded-xl border border-border/70 bg-muted/20 p-4 transition-colors hover:bg-muted/40"
+                >
                   <dt className="text-xs text-muted-foreground">{metric.label}</dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums">{metric.value}</dd>
+                  <dd className="mt-1.5 text-xl font-semibold tracking-tight tabular-nums">
+                    {metric.value}
+                  </dd>
                 </div>
               ))}
             </dl>
 
             {calibration.warnings.length > 0 ? (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
                 <p className="flex items-center gap-1.5 text-sm font-medium text-amber-700 dark:text-amber-400">
                   <TriangleAlertIcon className="size-4" />
                   Quality warnings
@@ -208,7 +199,8 @@ export default function CaptureDetail() {
                 </ul>
               </div>
             ) : (
-              <p className="text-sm text-emerald-700 dark:text-emerald-400">
+              <p className="flex items-center gap-2 rounded-xl bg-emerald-500/8 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400">
+                <span className="size-1.5 rounded-full bg-emerald-500" />
                 No quality warnings — this photo is suitable for measurement.
               </p>
             )}

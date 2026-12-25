@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CircleCheckIcon, CircleXIcon, ClockIcon, DownloadIcon, UploadIcon } from 'lucide-react'
+import { CameraIcon, CircleCheckIcon, CircleXIcon, ClockIcon, DownloadIcon, UploadIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { CaptureUploadDialog } from '@/components/captures/CaptureUploadDialog'
@@ -89,14 +89,19 @@ export function CapturesCard({ drawingId }: { drawingId: number }) {
             {apiErrorMessage(captures.error)}
           </p>
         ) : items.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-4 py-8">
-            <p className="text-center text-sm font-medium">No photos yet</p>
-            <ol className="mx-auto mt-3 max-w-md list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
-              <li>Download and print the marker PDF at 100% scale.</li>
-              <li>Place the marker flat on the same plane as the part.</li>
-              <li>Photograph from directly above with the marker fully visible.</li>
-              <li>Upload the photo and enter the printed marker size in millimetres.</li>
-            </ol>
+          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10">
+            <div className="mx-auto flex max-w-md flex-col items-center text-center">
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-background text-muted-foreground ring-1 ring-border/70 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+                <CameraIcon className="size-5" />
+              </div>
+              <p className="mt-4 text-sm font-semibold">No photos yet</p>
+              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-left text-xs leading-relaxed text-muted-foreground">
+                <li>Download and print the marker PDF at 100% scale.</li>
+                <li>Place the marker flat on the same plane as the part.</li>
+                <li>Photograph from directly above with the marker fully visible.</li>
+                <li>Upload the photo and enter the printed marker size in millimetres.</li>
+              </ol>
+            </div>
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { PencilIcon, PlusIcon, SparklesIcon, Trash2Icon } from 'lucide-react'
+import { PencilIcon, PlusIcon, RulerIcon, SparklesIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { EmptyState } from '@/components/common/EmptyState'
 import { DimensionFormDialog } from '@/components/dimensions/DimensionFormDialog'
 import { ExtractDialog } from '@/components/dimensions/ExtractDialog'
 import { Badge } from '@/components/ui/badge'
@@ -115,12 +116,11 @@ export function DimensionsCard({ drawingId }: { drawingId: number }) {
             {apiErrorMessage(dimensions.error)}
           </p>
         ) : items.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-4 py-8 text-center">
-            <p className="text-sm font-medium">No dimensions yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Extract them from a PDF drawing, or add them manually.
-            </p>
-          </div>
+          <EmptyState
+            icon={RulerIcon}
+            title="No dimensions yet"
+            description="Extract them from a PDF drawing, or add them manually."
+          />
         ) : (
           <Table>
             <TableHeader>

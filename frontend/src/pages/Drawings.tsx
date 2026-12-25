@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { ChevronLeftIcon, ChevronRightIcon, UploadIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, FileStackIcon, UploadIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { EmptyState } from '@/components/common/EmptyState'
 import { DrawingTable } from '@/components/drawings/DrawingTable'
 import { UploadDialog } from '@/components/drawings/UploadDialog'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -40,29 +42,28 @@ export default function Drawings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Drawings</h1>
-          <p className="text-sm text-muted-foreground">
-            Upload reference drawings. PDFs are rasterized at 300 DPI for later extraction.
-          </p>
-        </div>
-        <Button onClick={() => setUploadOpen(true)}>
-          <UploadIcon />
-          Upload drawing
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Library"
+        title="Drawings"
+        description="Upload reference drawings. PDFs are rasterized at 300 DPI for later extraction."
+        actions={
+          <Button onClick={() => setUploadOpen(true)}>
+            <UploadIcon />
+            Upload drawing
+          </Button>
+        }
+      />
 
       <Card>
         <CardContent>
           {drawings.isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 5 }).map((_, index) => (
-                <Skeleton key={index} className="h-14 w-full" />
+                <Skeleton key={index} className="h-14 w-full rounded-xl" />
               ))}
             </div>
           ) : drawings.isError ? (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-6 text-center">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-8 text-center">
               <p className="text-sm font-medium text-destructive">Could not load drawings</p>
               <p className="mt-1 text-xs text-muted-foreground">{apiErrorMessage(drawings.error)}</p>
               <Button className="mt-3" size="sm" variant="outline" onClick={() => drawings.refetch()}>
@@ -70,18 +71,16 @@ export default function Drawings() {
               </Button>
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-lg border border-dashed px-4 py-12 text-center">
-              <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-muted">
-                <UploadIcon className="size-5 text-muted-foreground" />
-              </div>
-              <p className="mt-3 text-sm font-medium">No drawings uploaded yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Add a JPG, PNG or PDF drawing to begin.
-              </p>
-              <Button className="mt-4" size="sm" onClick={() => setUploadOpen(true)}>
-                Upload your first drawing
-              </Button>
-            </div>
+            <EmptyState
+              icon={FileStackIcon}
+              title="No drawings uploaded yet"
+              description="Add a JPG, PNG or PDF drawing to begin."
+              action={
+                <Button size="sm" onClick={() => setUploadOpen(true)}>
+                  Upload your first drawing
+                </Button>
+              }
+            />
           ) : (
             <DrawingTable
               items={items}

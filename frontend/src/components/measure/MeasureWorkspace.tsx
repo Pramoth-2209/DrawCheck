@@ -104,6 +104,18 @@ export function MeasureWorkspace({ capture }: { capture: Capture }) {
   const requiredPoints = pendingKind === 'angle' ? 3 : 2
   const preview = previewValue(pendingKind, pendingPoints, pxPerMm)
 
+  const dimensionItems = [
+    { value: 'none', label: 'Free measurement (no dimension)' },
+    ...dims.map((dimension) => ({
+      value: String(dimension.id),
+      label: `${dimension.label} — ${dimension.nominal} ${dimension.unit}`,
+    })),
+  ]
+  const linkItems = [
+    { value: 'none', label: 'Not linked' },
+    ...dims.map((dimension) => ({ value: String(dimension.id), label: dimension.label })),
+  ]
+
   const handleImageClick = (event: ReactMouseEvent<SVGSVGElement>) => {
     if (!imageSize) return
     const rect = event.currentTarget.getBoundingClientRect()
@@ -185,7 +197,7 @@ export function MeasureWorkspace({ capture }: { capture: Capture }) {
           <div className="grid gap-4 lg:grid-cols-5">
             {/* Image + SVG overlay */}
             <div className="lg:col-span-3">
-              <div className="relative overflow-hidden rounded-lg border bg-muted/40">
+              <div className="relative overflow-hidden rounded-xl border border-border/70 bg-muted/30">
                 <img
                   src={capture.rectified_url ?? capture.original_url}
                   alt="Rectified capture"
@@ -307,12 +319,13 @@ export function MeasureWorkspace({ capture }: { capture: Capture }) {
 
             {/* Controls + measurement list */}
             <div className="space-y-4 lg:col-span-2">
-              <div className="space-y-3 rounded-lg border p-3">
-                <p className="text-sm font-medium">New measurement</p>
+              <div className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-4">
+                <p className="text-sm font-semibold">New measurement</p>
 
                 <div className="grid gap-1.5">
                   <Label htmlFor="measure-dimension">Measure against</Label>
                   <Select
+                    items={dimensionItems}
                     value={selectedDimensionId}
                     onValueChange={(value) => {
                       setSelectedDimensionId(value as string)
@@ -389,7 +402,7 @@ export function MeasureWorkspace({ capture }: { capture: Capture }) {
                 ) : (
                   <ul className="space-y-2">
                     {items.map((measurement) => (
-                      <li key={measurement.id} className="space-y-2 rounded-lg border p-2.5">
+                      <li key={measurement.id} className="space-y-2 rounded-xl border border-border/70 p-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium">
@@ -409,6 +422,7 @@ export function MeasureWorkspace({ capture }: { capture: Capture }) {
                           </Button>
                         </div>
                         <Select
+                          items={linkItems}
                           value={
                             measurement.dimension_id !== null
                               ? String(measurement.dimension_id)
