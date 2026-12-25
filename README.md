@@ -18,9 +18,9 @@ brackets, flat models) so the full pipeline is achievable and demonstrable.
 | M1 | Drawing ingestion — JPG/PNG/PDF upload, 300 DPI rasterization, thumbnails | ✅ done |
 | M2 | Drawing parameter extraction — dimension table, PDF text-layer parser, manual entry | ✅ done |
 | M3 | Calibration & rectification — ArUco board, homography, px→mm, quality gate | ✅ done |
-| M4 | Measurement engine — edges, contours, holes, angles | next |
-| M5 | Comparison & tolerance engine — deviation, accuracy %, PASS/FAIL | planned |
-| M6 | Accuracy report — annotated image + PDF export | planned |
+| M4 | Measurement engine — auto-detect outline & holes, manual point picking, angles | ✅ done |
+| M5 | Comparison & tolerance engine — deviation, accuracy %, PASS/FAIL, aggregates | ✅ done |
+| M6 | Accuracy report — annotated image + PDF export | next |
 
 ---
 
@@ -120,6 +120,12 @@ Vite proxies `/api` to `http://127.0.0.1:8000`, so no CORS setup is needed in de
 | GET | `/api/v1/captures/{id}` | Capture + calibration result |
 | GET | `/api/v1/captures/{id}/file?variant=original\|rectified` | Serve photo / rectified image |
 | DELETE | `/api/v1/captures/{id}` | Delete capture + files |
+| POST | `/api/v1/captures/{id}/detect` | Auto-detect outline & holes (replaces unlinked auto results) |
+| GET | `/api/v1/captures/{id}/measurements` | List measurements |
+| POST | `/api/v1/captures/{id}/measurements` | Manual measurement from picked points (value computed server-side) |
+| PATCH | `/api/v1/measurements/{id}` | Link/unlink a dimension, rename |
+| DELETE | `/api/v1/measurements/{id}` | Delete a measurement |
+| GET | `/api/v1/captures/{id}/comparison` | Per-dimension PASS/FAIL results + summary |
 
 Uploads are validated by MIME type and size, stored under UUID names (no user
 filenames touch the filesystem), and PDFs are rasterized at 300 DPI with PyMuPDF.
@@ -150,7 +156,43 @@ filenames touch the filesystem), and PDFs are rasterized at 300 DPI with PyMuPDF
 
 Stored per calibration: `homography` (3×3), `px_per_mm` (rectified scale),
 `source_px_per_mm` (photo scale), `marker_px`, `sharpness`, `quality_score`,
-`warnings`.
+`warnings`, `marker_rect` (where the marker sits in the rectified image, masked
+out during detection), `rectified_width`, `rectified_height`.
+
+### M4 — measurement engine
+
+All geometry runs on the rectified image at 5 px/mm.
+
+- **Auto-detect** (`POST /captures/{id}/detect`): masks the marker → Otsu
+  threshold → largest contour → `minAreaRect` gives **outer length** and
+  **outer width**; remaining contours with circularity ≥ 0.85 give **holes**
+  (centre + diameter). Concentric rings from outline drawings are merged.
+- **Manual picking**: the capture page shows the rectified image with an SVG
+  overlay. Pick a dimension, click 2 points (3 for angles), see a live value
+  preview, save. The server recomputes the value from the points and `px_per_mm`.
+- **Primitives** (`app/services/measurement.py`): `distance_mm`, `angle_deg`,
+  `measure_points`.
+- Measurements are stored in the `measurements` table with `method`
+  (`auto`/`manual`), `kind`, `value_mm`, `points` (rectified px) and an optional
+  `dimension_id` link.
+
+### M5 — comparison & tolerance engine
+
+Pure functions in `app/services/comparison.py`:
+
+```
+deviation      = measured - nominal
+PASS           = -tol_minus <= deviation <= tol_plus
+accuracy %     = 100 * (1 - |deviation| / nominal)   (floored at 0)
+pass rate      = passed / measured * 100
+RMS deviation  = sqrt(mean(deviation^2))
+overall acc.   = mean(accuracy %)
+```
+
+If several measurements are linked to one dimension, the latest one wins.
+`GET /captures/{id}/comparison` returns per-dimension items (nominal, measured,
+deviation, accuracy %, status, measurement id) and a summary (passed, failed,
+unmeasured, pass rate, max |deviation|, RMS deviation, overall accuracy).
 
 ---
 
@@ -161,10 +203,12 @@ cd backend
 .\myenv\Scripts\python.exe -m pytest
 ```
 
-41 tests cover health, upload (PNG + PDF), MIME/size rejection, corrupt-file
+62 tests cover health, upload (PNG + PDF), MIME/size rejection, corrupt-file
 handling, file serving, pagination, stats, deletion, the dimension parser,
-dimension CRUD/extraction, ArUco board generation, calibration/rectification
-and graceful failure when no marker is present.
+dimension CRUD/extraction, ArUco board generation, calibration/rectification,
+graceful failure without a marker, the comparison engine (boundaries,
+asymmetric tolerances, aggregates), auto-detection of outline and holes, manual
+measurements, angles, linking/unlinking and cascade behaviour.
 
 ---
 
@@ -185,12 +229,14 @@ Do not use both at once on the same database — pick one.
 
 ## Roadmap notes
 
-- **M4** will measure on the rectified image: point-pair distances, outer
-  bounding rectangle, Hough circles for holes, angles between lines.
+- **M6** will produce the accuracy report: annotated capture (measurement lines,
+  labels, green/red PASS/FAIL), PDF export via ReportLab, JSON export and
+  report history.
 - OCR for scanned drawings (Tesseract) is a planned fallback after the PDF text
   layer; it is not required for CAD-exported PDFs.
 - Realistic measurement accuracy with a phone camera is **±0.5–1 mm on a 200 mm
   part**; demo parts should use ±1 mm or ±2 mm tolerances.
 - Resetting the dev database: delete `backend/app.db` and `backend/storage/*`;
-  tables are recreated on the next startup.
+  tables are recreated on the next startup. The backend logs a warning at
+  startup if the database schema is older than the models.
 "# DrawCheck" 

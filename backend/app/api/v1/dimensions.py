@@ -1,12 +1,13 @@
 """Dimension CRUD and extraction endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
 from app.models.dimension import Dimension
 from app.models.drawing import Drawing
+from app.models.measurement import Measurement
 from app.schemas.dimension import (
     DimensionBulkCreate,
     DimensionCreate,
@@ -135,5 +136,11 @@ def update_dimension(
 @router.delete("/dimensions/{dimension_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_dimension(dimension_id: int, db: Session = Depends(get_db)) -> None:
     dimension = _dimension_or_404(db, dimension_id)
+    # Unlink measurements first (SQLite does not enforce ON DELETE SET NULL).
+    db.execute(
+        update(Measurement)
+        .where(Measurement.dimension_id == dimension_id)
+        .values(dimension_id=None)
+    )
     db.delete(dimension)
     db.commit()

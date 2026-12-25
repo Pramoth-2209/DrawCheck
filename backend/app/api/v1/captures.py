@@ -136,6 +136,9 @@ async def upload_capture(
         reprojection_error=result.reprojection_error,
         quality_score=result.quality_score,
         warnings=result.warnings,
+        marker_rect=result.marker_rect,
+        rectified_width=result.rectified_width,
+        rectified_height=result.rectified_height,
     )
 
     db.add(capture)

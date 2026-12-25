@@ -25,7 +25,7 @@ import { useCreateDimension, useUpdateDimension } from '@/hooks/useDimensions'
 import type { Dimension, DimensionKind } from '@/lib/api'
 import { apiErrorMessage } from '@/lib/api'
 
-export const DIMENSION_KINDS: { value: DimensionKind; label: string }[] = [
+const DIMENSION_KINDS: { value: DimensionKind; label: string }[] = [
   { value: 'linear', label: 'Linear' },
   { value: 'diameter', label: 'Diameter' },
   { value: 'radius', label: 'Radius' },

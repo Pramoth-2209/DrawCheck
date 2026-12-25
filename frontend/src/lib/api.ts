@@ -201,6 +201,9 @@ export interface Calibration {
   reprojection_error: number
   quality_score: number
   warnings: string[]
+  marker_rect: number[] | null
+  rectified_width: number | null
+  rectified_height: number | null
   created_at: string
 }
 
@@ -253,6 +256,105 @@ export async function deleteCapture(id: number): Promise<void> {
 
 export function boardUrl(markerSizeMm = 50): string {
   return `/api/v1/calibration/board?marker_size_mm=${markerSizeMm}`
+}
+
+// --------------------------------------------------------------------------- //
+// Measurements & comparison
+// --------------------------------------------------------------------------- //
+export type MeasurementMethod = 'auto' | 'manual'
+
+export interface Measurement {
+  id: number
+  capture_id: number
+  dimension_id: number | null
+  method: MeasurementMethod
+  kind: DimensionKind
+  value_mm: number
+  points: number[][]
+  label: string | null
+  confidence: number | null
+  created_at: string
+}
+
+export interface DetectionResult {
+  features: Measurement[]
+  message: string
+}
+
+export interface MeasurementCreateInput {
+  dimension_id?: number | null
+  kind: DimensionKind
+  points: number[][]
+  label?: string | null
+}
+
+export interface ComparisonItem {
+  dimension_id: number
+  label: string
+  kind: DimensionKind
+  nominal: number
+  tol_plus: number
+  tol_minus: number
+  unit: string
+  measured: number | null
+  deviation: number | null
+  accuracy_pct: number | null
+  status: 'pass' | 'fail' | 'unmeasured'
+  measurement_id: number | null
+}
+
+export interface ComparisonSummary {
+  total: number
+  measured: number
+  passed: number
+  failed: number
+  unmeasured: number
+  pass_rate: number | null
+  max_abs_deviation: number | null
+  rms_deviation: number | null
+  overall_accuracy: number | null
+}
+
+export interface ComparisonResult {
+  capture_id: number
+  drawing_id: number
+  items: ComparisonItem[]
+  summary: ComparisonSummary
+}
+
+export async function fetchMeasurements(captureId: number): Promise<Measurement[]> {
+  const { data } = await api.get<Measurement[]>(`/captures/${captureId}/measurements`)
+  return data
+}
+
+export async function detectFeatures(captureId: number): Promise<DetectionResult> {
+  const { data } = await api.post<DetectionResult>(`/captures/${captureId}/detect`)
+  return data
+}
+
+export async function createMeasurement(
+  captureId: number,
+  input: MeasurementCreateInput,
+): Promise<Measurement> {
+  const { data } = await api.post<Measurement>(`/captures/${captureId}/measurements`, input)
+  return data
+}
+
+export async function updateMeasurement(
+  id: number,
+  input: { dimension_id?: number | null; label?: string | null },
+): Promise<Measurement> {
+  const { data } = await api.patch<Measurement>(`/measurements/${id}`, input)
+  return data
+}
+
+export async function deleteMeasurement(id: number): Promise<void> {
+  await api.delete(`/measurements/${id}`)
+}
+
+export async function fetchComparison(captureId: number): Promise<ComparisonResult> {
+  const { data } = await api.get<ComparisonResult>(`/captures/${captureId}/comparison`)
+  return data
 }
 
 // --------------------------------------------------------------------------- //

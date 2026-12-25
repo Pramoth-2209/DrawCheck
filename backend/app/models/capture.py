@@ -12,6 +12,7 @@ from app.models.drawing import utcnow
 
 if TYPE_CHECKING:
     from app.models.drawing import Drawing
+    from app.models.measurement import Measurement
 
 
 class CaptureStatus(str, enum.Enum):
@@ -52,6 +53,10 @@ class Capture(Base):
         uselist=False,
         cascade="all, delete-orphan",
     )
+    measurements: Mapped[list["Measurement"]] = relationship(
+        back_populates="capture",
+        cascade="all, delete-orphan",
+    )
 
 
 class Calibration(Base):
@@ -79,6 +84,12 @@ class Calibration(Base):
     reprojection_error: Mapped[float] = mapped_column(Float, default=0.0)
     quality_score: Mapped[float] = mapped_column(Float, default=0.0)
     warnings: Mapped[list[str]] = mapped_column(JSON, default=list)
+
+    # Where the marker sits in the rectified image [x0, y0, x1, y1] in pixels.
+    # The measurement engine masks it out so it is never mistaken for the part.
+    marker_rect: Mapped[list[float] | None] = mapped_column(JSON, nullable=True)
+    rectified_width: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rectified_height: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow

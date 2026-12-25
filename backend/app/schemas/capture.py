@@ -21,6 +21,9 @@ class CalibrationRead(BaseModel):
     reprojection_error: float
     quality_score: float
     warnings: list[str]
+    marker_rect: list[float] | None = None
+    rectified_width: int | None = None
+    rectified_height: int | None = None
     created_at: datetime
 
 

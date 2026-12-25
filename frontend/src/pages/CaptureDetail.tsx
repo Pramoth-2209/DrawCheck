@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 
 import { CaptureStatusBadge } from '@/components/captures/CapturesCard'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { ComparisonCard } from '@/components/measure/ComparisonCard'
+import { MeasureWorkspace } from '@/components/measure/MeasureWorkspace'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -211,6 +213,13 @@ export default function CaptureDetail() {
             )}
           </CardContent>
         </Card>
+      ) : null}
+
+      {data.status === 'calibrated' && data.rectified_url ? (
+        <>
+          <MeasureWorkspace capture={data} />
+          <ComparisonCard captureId={data.id} />
+        </>
       ) : null}
 
       <ConfirmDialog

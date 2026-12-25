@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import inspect
 
 from app.api.v1.router import api_router
 from app.core.config import settings
@@ -17,12 +18,40 @@ from app.models import Drawing  # noqa: F401  (register models on Base.metadata)
 logger = logging.getLogger(__name__)
 
 
+def _warn_schema_drift() -> None:
+    """Log a clear warning when the dev database is older than the models.
+
+    ``create_all`` creates missing tables but never alters existing ones, so an
+    old ``app.db`` would otherwise fail later with a confusing SQL error.
+    """
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    problems: list[str] = []
+
+    for table_name, table in Base.metadata.tables.items():
+        if table_name not in existing_tables:
+            problems.append(f"missing table {table_name}")
+            continue
+        actual = {column["name"] for column in inspector.get_columns(table_name)}
+        missing = [column.name for column in table.columns if column.name not in actual]
+        if missing:
+            problems.append(f"{table_name}: missing {', '.join(missing)}")
+
+    if problems:
+        logger.warning(
+            "Database schema is out of date (%s). Delete backend/app.db and "
+            "backend/storage/* to reset the dev database, or run 'alembic upgrade head'.",
+            "; ".join(problems),
+        )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_logging()
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
     if settings.auto_create_tables:
         Base.metadata.create_all(bind=engine)
+        _warn_schema_drift()
         logger.info("Database tables ensured at %s", settings.database_url)
     logger.info("%s ready", settings.app_name)
     yield

@@ -99,6 +99,7 @@ class CalibrationResult:
     rectified_png: bytes | None = None
     rectified_width: int = 0
     rectified_height: int = 0
+    marker_rect: list[float] | None = None
     error: str | None = None
 
 
@@ -219,6 +220,21 @@ def calibrate_and_rectify(
             error="Could not encode the rectified image.",
         )
 
+    # Where the marker ended up in the rectified image (for masking later).
+    marker_mm = np.array(
+        [[0, 0], [size, 0], [size, size], [0, size]], dtype=np.float32
+    )
+    marker_px_points = (marker_mm - min_xy.astype(np.float32)) * px_per_mm
+    mx0, my0 = marker_px_points.min(axis=0)
+    mx1, my1 = marker_px_points.max(axis=0)
+    pad = 0.02 * max(out_w, out_h)
+    marker_rect = [
+        float(max(0.0, mx0 - pad)),
+        float(max(0.0, my0 - pad)),
+        float(min(float(out_w), mx1 + pad)),
+        float(min(float(out_h), my1 + pad)),
+    ]
+
     # Quality gate -----------------------------------------------------------
     warnings: list[str] = []
     score = 100.0
@@ -262,4 +278,5 @@ def calibrate_and_rectify(
         rectified_png=encoded.tobytes(),
         rectified_width=out_w,
         rectified_height=out_h,
+        marker_rect=marker_rect,
     )

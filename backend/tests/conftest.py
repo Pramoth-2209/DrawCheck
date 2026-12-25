@@ -106,6 +106,8 @@ def marker_photo_bytes() -> bytes:
         (0, 0, 0),
         4,
     )
+    # A 20 mm diameter hole inside the plate.
+    cv2.circle(img, (800, 420), int(10 * px_per_mm), (0, 0, 0), 4)
 
     ok, buffer = cv2.imencode(".png", img)
     assert ok
